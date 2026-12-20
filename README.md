@@ -1,6 +1,12 @@
 # clipping-kit
 
-Claude Code skills for clipping campaigns (FARMOS.ro, Content Rewards, Vyro, Clout Pact, any site you list): find campaigns, study the competition, make the clips, post them, track the payout. Free, for anyone who already has a Claude plan with Claude Code. The browser parts work in your own logged-in Chrome through the Claude in Chrome extension: no API, no exported cookies.
+**Let Claude do the clipping for you.** Find campaigns, check what the competition posts, cut the clips, put the campaign's branding on them, post to TikTok, submit, and track the payout, all from Claude Code.
+
+- **No paid clipping app.** You pay for no subscription other than the Claude plan you already have.
+- **No API keys, no cloud.** Everything runs on your computer, in your own logged-in Chrome (Claude in Chrome extension), with free open-source tools: [youtube-heatmap-clipper](https://github.com/naufaljct48/youtube-heatmap-clipper), ffmpeg, yt-dlp, faster-whisper.
+- **Your clips are not everyone's clips.** Claude reads the transcript and picks moments rivals have not clipped yet, so your clip is not a copy of theirs.
+
+Works with FARMOS.ro, Content Rewards, Vyro, Clout Pact, and any site you list.
 
 | Skill | What it does |
 |---|---|
