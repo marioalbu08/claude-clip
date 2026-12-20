@@ -1,15 +1,51 @@
 {
   "timezone": "Europe/Bucharest",
   "browser": "name from list_connected_browsers (optional)",
-  "accounts": { "tiktok": "@your_account", "tiktok_display_name": "Your Name", "platform_names": { "FARMOS": "Your FARMOS name" } },
+  "accounts": {
+    "tiktok": "@your_account",
+    "tiktok_display_name": "Your Name",
+    "platform_names": {
+      "FARMOS": "Your FARMOS name"
+    }
+  },
   "branded_content_policy_ok": false,
-  "filters": { "languages": ["ro", "en"], "min_rate_per_1k": null, "min_budget_left": null, "keywords": [] },
+  "filters": {
+    "languages": [
+      "ro",
+      "en"
+    ],
+    "min_rate_per_1k": null,
+    "min_budget_left": null,
+    "keywords": []
+  },
   "ffmpeg": "C:/path/to/ffmpeg.exe",
+  "clipper_dir": "C:/Users/you/youtube-heatmap-clipper",
   "platforms": [
-    { "name": "FARMOS", "explore_url": "https://farmos.ro/app/explore", "my_clips_url": "https://farmos.ro/app/clips", "currency": "EUR",
-      "extra_urls": ["https://discord.com/channels/<server>/<announcements channel>"] },
-    { "name": "Content Rewards", "explore_url": "https://contentrewards.com/c/discover/clipping", "currency": "USD", "max_pages": 3, "marketplace": true },
-    { "name": "Vyro", "explore_url": "https://vyro.com/campaigns", "currency": "USD" },
-    { "name": "Clout Pact", "explore_url": "https://cloutpact.com", "currency": "RON" }
+    {
+      "name": "FARMOS",
+      "explore_url": "https://farmos.ro/app/explore",
+      "my_clips_url": "https://farmos.ro/app/clips",
+      "currency": "EUR",
+      "extra_urls": [
+        "https://discord.com/channels/<server>/<announcements channel>"
+      ]
+    },
+    {
+      "name": "Content Rewards",
+      "explore_url": "https://contentrewards.com/c/discover/clipping",
+      "currency": "USD",
+      "max_pages": 3,
+      "marketplace": true
+    },
+    {
+      "name": "Vyro",
+      "explore_url": "https://vyro.com/campaigns",
+      "currency": "USD"
+    },
+    {
+      "name": "Clout Pact",
+      "explore_url": "https://cloutpact.com",
+      "currency": "RON"
+    }
   ]
 }

@@ -1,15 +1,20 @@
 # clipping-kit
 
-Claude Code skills for clipping campaigns (FARMOS.ro, Content Rewards, Vyro, Clout Pact, any site you list). They work in your own logged-in Chrome through the Claude in Chrome extension: no API, no exported cookies.
+Claude Code skills for clipping campaigns (FARMOS.ro, Content Rewards, Vyro, Clout Pact, any site you list): find campaigns, study the competition, make the clips, post them, track the payout. Free, for anyone who already has a Claude plan with Claude Code. The browser parts work in your own logged-in Chrome through the Claude in Chrome extension: no API, no exported cookies.
 
 | Skill | What it does |
 |---|---|
 | `/clip-scout` | Scans the sites in `clipping.json` for active campaigns, reads their rules, creates `campaigns/<platform>-<name>/campaign.json` + `rules.md`, writes `campaigns/OVERVIEW.md`. |
 | `/clip-rivals <folder>` | Collects competing clips (campaign hashtag on TikTok/Instagram, platform leaderboard), their views and post times, and writes what the clips over the pay threshold do differently from ours. |
+| `/clip-make <folder>` | Makes clips from the campaign's allowed sources: checks the source list is current, picks moments (hook, story, numbers, not already clipped by rivals), cuts 9:16 with captions, puts the required image and text on the clip, leaves it in `to_post/`. One sample first. |
 | `/post-clip <folder>` | Posts the next clip from `to_post/` to TikTok (TikTok Studio), sets caption, hashtags and the branded-content label, submits the link on the campaign page, logs it in `posted.csv`. |
 | `/clip-status [folder]` | Reads views and platform status of our posted clips and estimates payout under the campaign's rules. |
 
-**Status (2026-12-20):** tested once on FARMOS, Clout Pact, Content Rewards, Vyro and TikTok: `/clip-scout`, `/clip-rivals` and `/clip-status` ran end to end (read only); `/post-clip` ran up to the Post button and was discarded, so posting and submitting are still untested. Fixes from that run are in the skills.
+**Status (2026-12-20):**
+- `/clip-scout`, `/clip-rivals`, `/clip-status`: ran end to end once on FARMOS, Clout Pact, Content Rewards, Vyro and TikTok (read only).
+- `/clip-make`: its scripts ran from an empty workspace on Windows (YouTube candidates + render, Instagram reel download + transcription on CPU + render). The skill itself, end to end, has not run yet.
+- `/post-clip`: ran up to the Post button and was discarded. Posting and submitting are untested.
+- Tested on Windows 11 only.
 
 ## Layout of a workspace
 
@@ -23,20 +28,31 @@ campaigns/
     to_post/3 title.mp4        # clips ready to post, numbered
     posted.csv                 # our clips (/post-clip, /clip-status)
     rivals.csv, rivals.md      # competition (/clip-rivals)
+    src/                       # downloaded non-YouTube sources (/clip-make)
+clips/                         # renders and candidate lists (/clip-make)
 ```
 
 ## Requirements
 
-- Claude Code with the Claude in Chrome extension, logged in to TikTok and the campaign sites.
-- Python 3 and ffmpeg (path in `clipping.json`).
+- A Claude plan that includes Claude Code and Claude in Chrome (Pro or higher), the Chrome extension installed, and you logged in to TikTok and the campaign sites yourself.
+- Python 3.11+, Git, ffmpeg.
+- For `/clip-make`: [youtube-heatmap-clipper](https://github.com/naufaljct48/youtube-heatmap-clipper) (MIT), which does the 9:16 cropping and captions. Optional: faster-whisper, for sources that are not on YouTube.
 
 ## Install
 
 ```bash
 ./install.sh        # copies skills/* into ~/.claude/skills/
+
+# for /clip-make (Windows, PowerShell; see that repo's README for macOS/Linux)
+git clone https://github.com/naufaljct48/youtube-heatmap-clipper
+cd youtube-heatmap-clipper
+.\update-ffmpeg.ps1                     # or use your own ffmpeg with libx264, AAC, libass
+python -m venv venv
+.\venv\Scripts\python.exe -m pip install -U -r requirements.txt
+.\venv\Scripts\python.exe -m pip install whisper-ctranslate2   # optional: Instagram/TikTok/local sources
 ```
 
-Then copy `clipping.example.json` to your workspace as `clipping.json` and edit it.
+Then copy `clipping.example.json` to your workspace as `clipping.json` and edit it (accounts, `clipper_dir`, sites).
 
 ## Limits
 
@@ -44,7 +60,13 @@ Then copy `clipping.example.json` to your workspace as `clipping.json` and edit 
 - Automated posting from a browser may break TikTok's terms. The risk of reduced reach on a new account is not measured.
 - Site layouts change. The skills find elements by their text, not by selectors.
 - `/post-clip` posts to TikTok only.
+- Moment picking in `hd.py` has rules for Romanian (words a clip must not start with, promo lines). Other languages work, without those rules.
+- `hd.py` needs YouTube captions; the heatmap exists only on videos with enough views.
+- Whisper runs on the GPU only if CUDA libraries are installed; otherwise on the CPU (a 64 s reel took 45 s on one test machine).
+- Downloading sources may be against a platform's terms; use only material the campaign gives you.
 
 ## License
 
-MIT
+MIT. `skills/clip-make/scripts/hd.py` adapts candidate and scoring code from
+[lovish-gautam07/cliprank](https://github.com/lovish-gautam07/cliprank) (MIT, Copyright (c) 2026 Lovish Gautam).
+`/clip-make` uses [youtube-heatmap-clipper](https://github.com/naufaljct48/youtube-heatmap-clipper) (MIT) as an installed dependency; none of its code is copied here.
