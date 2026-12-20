@@ -28,6 +28,7 @@ Update `sources` in `campaign.json` and use only what is listed now.
 ## 2. Transcripts
 
 - **YouTube:** `hd.py <ID> --top 15` -> `clips/_candidates/<ID>.json` (sentences with times, candidates, heatmap if the video has one). Downloads no video.
+  `HTTP Error 429: Too Many Requests`: YouTube is rate-limiting; skip that source for now and say so (retry later, not in a loop).
 - **Instagram / TikTok / direct links:** download into `<campaign>/src/` with the venv's yt-dlp
   (`python -m yt_dlp -o "%(id)s.%(ext)s" <url>`), then `transcribe.py <file>...` -> `<file>.words.json`.
   A download that asks for login: note it and skip that source; never log in or export cookies.
@@ -44,7 +45,7 @@ Read the transcripts yourself. Score each possible clip 1-5 on:
 
 Length inside `duration`; aim for 25-45 s unless the moment is complete sooner.
 
-**Against the competition:** for each candidate, look in `rivals.csv` captions for the same numbers, names or topic.
+**Against the competition:** for each candidate, look in `rivals.csv` captions for the same numbers, names or topic (match whole numbers like "33.000", not 2-digit ones: those hit view counts and durations).
 Already clipped by others: skip it, unless those clips passed the pay threshold (then say so, and let the user decide).
 
 **Titles:** only what is said in the clip, no exaggeration, no claims the speaker did not make
