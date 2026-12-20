@@ -47,7 +47,7 @@ Chrome (load in one ToolSearch: tabs_context_mcp, tabs_create_mcp, navigate, fin
 
 Open `campaign_url`, read the remaining budget and status. If it has ended, the budget is 0, or it asks for login: **stop before posting** and report what you read.
 
-Also check that the platform can accept the clip from this account: many platforms only accept clips from a social account you added and verified on the platform (FARMOS: "Conturi sociale"; the submit form says "Ai nevoie de un cont TikTok verificat" and its button stays disabled). No verified TikTok account there: **stop before posting** and tell the user to add and verify it. Verifying means a code in the TikTok bio: the user does it, not you.
+Also check that the platform can accept the clip from this account: many platforms only accept clips from a social account you added and verified on the platform (FARMOS: "Conturi sociale"; the submit form says "Ai nevoie de un cont TikTok verificat" and its button stays disabled). No verified TikTok account there: **stop before posting** and tell the user to add and verify it. Verifying means a code in the TikTok bio. Do it only if the user asks you to: TikTok profile -> Edit profile -> Bio -> add the code (keep the existing text) -> Save, then press the platform's "Verify". The TikTok profile page may keep showing the old bio for a while; press "Verify" anyway before retrying. Afterwards the code can be removed from the bio.
 
 ## 4. TikTok Studio
 
