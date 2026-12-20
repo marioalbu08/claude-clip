@@ -1,6 +1,8 @@
 # claude-clip
 
-![claude-clip: scout, rivals, make, post, status](docs/demo.gif)
+![claude-clip in Claude Code: /clip-scout finds campaigns, /clip-make cuts the clips](docs/demo.gif)
+
+<sub>Replay of a real run (December 2026), rendered.</sub>
 
 **Let Claude do the clipping for you.** Find campaigns, check what the competition posts, cut the clips, put the campaign's branding on them, post to TikTok, submit, and track the payout, all from Claude Code.
 
