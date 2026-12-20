@@ -9,7 +9,7 @@ Claude Code skills for clipping campaigns (FARMOS.ro, Content Rewards, Vyro, Clo
 | `/post-clip <folder>` | Posts the next clip from `to_post/` to TikTok (TikTok Studio), sets caption, hashtags and the branded-content label, submits the link on the campaign page, logs it in `posted.csv`. |
 | `/clip-status [folder]` | Reads views and platform status of our posted clips and estimates payout under the campaign's rules. |
 
-**Status (2026-12-20):** the scripts (`prep.py`, `tiktok_date.py`) were run and work. The Chrome steps of the four skills have not been run as skills yet; expect to fix them on first use.
+**Status (2026-12-20):** tested once on FARMOS, Clout Pact, Content Rewards, Vyro and TikTok: `/clip-scout`, `/clip-rivals` and `/clip-status` ran end to end (read only); `/post-clip` ran up to the Post button and was discarded, so posting and submitting are still untested. Fixes from that run are in the skills.
 
 ## Layout of a workspace
 

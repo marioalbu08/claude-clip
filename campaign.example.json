@@ -14,6 +14,7 @@
   "duration": [7, 60],
   "hashtags": ["#campaignhashtag"],
   "branded_content": true,
+  "comments_off": false,
   "max_views_at_submit": 2000,
   "required": ["campaign image on the clip", "one of the approved texts"],
   "sources": ["https://www.youtube.com/watch?v=<id>"],

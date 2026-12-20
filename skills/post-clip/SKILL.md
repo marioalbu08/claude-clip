@@ -7,7 +7,15 @@ description: Post a clip to TikTok from Chrome (TikTok Studio) and submit the li
 
 Request: `$ARGUMENTS`
 
-Running the command is the user's request to post. Do not ask "should I post?". Stop only where the steps below say so.
+Running the command is the user's request to post. With `--dry-run` in the request: do steps 0–4 up to the screenshot, then click "Discard" and confirm, and skip steps 5–7. Do not ask "should I post?". Stop only where the steps below say so.
+
+
+## Browser, account, and reading pages (applies to every step)
+
+- **Right browser first.** If `clipping.json` has `browser`, call list_connected_browsers and switch_browser to it. Then check who is logged in: on TikTok, the Studio preview or the profile link shows the username or display name; on each platform, the name in the sidebar or header. Compare with `accounts` in `clipping.json` (`tiktok`, `tiktok_display_name`, and `platform_names` {platform: name}). Wrong or unknown account: stop and say which account you see. Never post, submit, or trust "0 clips" from another account.
+- **Reading:** if get_page_text returns nothing (single-page apps such as FARMOS), use javascript_tool with `document.body.innerText` split into pieces under 900 characters (longer strings come back cut). For links use `a.pathname`, not `a.href`: results with query strings get blocked.
+- **Cookie banners:** decline non-essential ("Refuz", "Decline", "Reject All").
+- **Campaign pages with tabs** (Brief / Rules / Materials): click each tab and read it; only the open tab is in the page text.
 
 ## 0. What to post
 
@@ -41,11 +49,11 @@ Open `campaign_url`, read the remaining budget and status. If it has ended, the 
 
 ## 4. TikTok Studio
 
-1. `https://www.tiktok.com/tiktokstudio/upload`. If you land on a login page or on an account other than `accounts.tiktok`: stop.
+1. `https://www.tiktok.com/tiktokstudio/upload`. If you land on a login page, or the logged-in account (see the account check above; the preview on the right shows the display name) is not `accounts.tiktok` / `accounts.tiktok_display_name`: stop before uploading.
 2. `find` the hidden "file input" (not the button: clicking it opens the native file picker) → `file_upload` with `path`.
-3. Wait for the upload to finish (progress disappears, preview shows).
+3. Wait for the upload to finish ("Uploaded" under the file name). Popups: "Turn on automatic content checks?" → **Cancel** (it is an account setting); "New editing features" → "Got it".
 4. Caption: click the description field, Ctrl+A, type the caption. After each hashtag a suggestion list appears: close it with Escape, do not pick from it.
-5. If `branded_content` is true: "Show more"/"Arată mai multe" → toggle "Disclose post content"/"Dezvăluie conținutul postării" → tick "Branded content"/"Conținut de brand". Leave all other settings as they are.
+5. "Show more"/"Arată mai multe". If `branded_content` is true: toggle "Disclose post content"/"Dezvăluie conținutul postării" → tick "Branded content"/"Conținut de brand". Posting with it means agreeing to TikTok's Branded Content Policy: do it only if `clipping.json` has `"branded_content_policy_ok": true` (set by the user); otherwise stop and ask. If `comments_off` is true in `campaign.json`: untick "Allow users to: Comment". Leave all other settings as they are.
 6. Screenshot before publishing: check caption, branded label, account. Then "Post"/"Publică".
 7. If a content or copyright warning appears: do not bypass it; stop and quote it.
 

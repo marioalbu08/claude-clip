@@ -11,6 +11,14 @@ Request: `$ARGUMENTS`
 - A platform name: only that one.
 - A campaign URL: read only that campaign (step 3).
 
+
+## Browser, account, and reading pages (applies to every step)
+
+- **Right browser first.** If `clipping.json` has `browser`, call list_connected_browsers and switch_browser to it. Then check who is logged in: on TikTok, the Studio preview or the profile link shows the username or display name; on each platform, the name in the sidebar or header. Compare with `accounts` in `clipping.json` (`tiktok`, `tiktok_display_name`, and `platform_names` {platform: name}). Wrong or unknown account: stop and say which account you see. Never post, submit, or trust "0 clips" from another account.
+- **Reading:** if get_page_text returns nothing (single-page apps such as FARMOS), use javascript_tool with `document.body.innerText` split into pieces under 900 characters (longer strings come back cut). For links use `a.pathname`, not `a.href`: results with query strings get blocked.
+- **Cookie banners:** decline non-essential ("Refuz", "Decline", "Reject All").
+- **Campaign pages with tabs** (Brief / Rules / Materials): click each tab and read it; only the open tab is in the page text.
+
 ## 1. Workspace
 
 Find `clipping.json` in the current folder or above it (template: `clipping.example.json` in the repo). Campaign folders live in `campaigns/` next to it. If there is no `clipping.json`, stop and ask which sites to scan.
@@ -24,7 +32,9 @@ For each platform: open `explore_url`, read the list (get_page_text; scroll or o
 - Login page or "create an account": note "needs login" for that platform and move on. Never sign up, sign in, or accept terms.
 - A page that does not load after 2 tries: note it and move on.
 
-From the list take every **active** campaign: name, URL, rate per 1,000 views, budget total and left, social platforms allowed, close date, if shown.
+From the list take every **active** campaign: name, URL, rate per 1,000 views, budget total and left, social platforms allowed, close date, if shown. "Locked for new posts", "ended", or a spent budget = not active.
+
+**Marketplaces** (platforms with `"marketplace": true`, or more than ~15 active campaigns): write every campaign as a row in `campaigns/_markets/<platform>.csv` (copy the numbers as shown, e.g. "$5.9K / $15K", and do not guess which one is paid or left). Make folders (step 3) only for campaigns that match `filters` in `clipping.json` (`languages`, `keywords`, `min_rate_per_1k`, `min_budget_left`) or that the user names.
 
 ## 3. Read each campaign
 

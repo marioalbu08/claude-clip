@@ -7,6 +7,14 @@ description: Look at competing clips for a clipping campaign in Chrome (campaign
 
 Request: `$ARGUMENTS` (a campaign folder, e.g. `campaigns/farmos-nbi`; optional number = how many clips to collect, default 30)
 
+
+## Browser, account, and reading pages (applies to every step)
+
+- **Right browser first.** If `clipping.json` has `browser`, call list_connected_browsers and switch_browser to it. Then check who is logged in: on TikTok, the Studio preview or the profile link shows the username or display name; on each platform, the name in the sidebar or header. Compare with `accounts` in `clipping.json` (`tiktok`, `tiktok_display_name`, and `platform_names` {platform: name}). Wrong or unknown account: stop and say which account you see. Never post, submit, or trust "0 clips" from another account.
+- **Reading:** if get_page_text returns nothing (single-page apps such as FARMOS), use javascript_tool with `document.body.innerText` split into pieces under 900 characters (longer strings come back cut). For links use `a.pathname`, not `a.href`: results with query strings get blocked.
+- **Cookie banners:** decline non-essential ("Refuz", "Decline", "Reject All").
+- **Campaign pages with tabs** (Brief / Rules / Materials): click each tab and read it; only the open tab is in the page text.
+
 ## 1. Inputs
 
 Read `campaign.json` (hashtags, social platforms, `pay_from_views`, `rate_per_1k`) in the folder, `clipping.json` above it (our accounts), and `posted.csv` if it exists (our clips). No hashtag in `campaign.json`: stop and ask for one.
@@ -18,7 +26,14 @@ Load the Chrome tools in one ToolSearch: tabs_context_mcp, tabs_create_mcp, navi
 Sources, in this order, as far as the campaign allows:
 
 1. **The campaign page:** a leaderboard, top clips, or submissions list, if the platform shows one.
-2. **TikTok:** `https://www.tiktok.com/tag/<hashtag without #>`, then `https://www.tiktok.com/search/video?q=%23<hashtag>`. On the grid, read links and views, e.g. with javascript_tool: `[...document.querySelectorAll('a[href*="/video/"]')].map(a => [a.href, a.innerText])`.
+2. **TikTok:** `https://www.tiktok.com/tag/<hashtag without #>`, then `https://www.tiktok.com/search/video?q=%23<hashtag>`. The tag grid shows no views. Scroll it a few times, collect `a.pathname` of every `a[href*="/video/"]`, then read each clip's views, length, and caption from its page with a same-origin fetch (6 at a time):
+
+   ```js
+   const h = await (await fetch(path, {credentials: 'include'})).text();
+   // "playCount":(\d+)  "duration":(\d+)  "desc":"..."
+   ```
+
+   The tag page is a **sample**: it misses clips (on 2026-12-20 our own tagged clips were not in it). Say so in `rivals.md`.
 3. **Instagram** (only if allowed by the campaign): `https://www.instagram.com/explore/tags/<hashtag>/`.
 
 "Access Denied", login or captcha: note it for that source and go to the next. Never solve a captcha, never log in.
