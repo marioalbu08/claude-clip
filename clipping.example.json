@@ -1,0 +1,12 @@
+{
+  "timezone": "Europe/Bucharest",
+  "accounts": { "tiktok": "@your_account" },
+  "ffmpeg": "C:/path/to/ffmpeg.exe",
+  "platforms": [
+    { "name": "FARMOS", "explore_url": "https://farmos.ro/app/explore", "currency": "EUR",
+      "extra_urls": ["https://discord.com/channels/<server>/<announcements channel>"] },
+    { "name": "Content Rewards", "explore_url": "https://contentrewards.com/c/discover/clipping", "currency": "USD", "max_pages": 3 },
+    { "name": "Vyro", "explore_url": "https://vyro.com/campaigns", "currency": "USD" },
+    { "name": "Clout Pact", "explore_url": "https://cloutpact.com", "currency": "RON" }
+  ]
+}

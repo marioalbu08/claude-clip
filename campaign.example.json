@@ -1,0 +1,22 @@
+{
+  "platform": "FARMOS",
+  "campaign": "Campaign name",
+  "campaign_url": "https://farmos.ro/app/mission/<id>",
+  "status": "active",
+  "read_at": "2026-12-20 15:00",
+  "started_at": "2026-12-19 20:30",
+  "closes_at": null,
+  "budget": { "total": 2000, "left": 2000, "currency": "EUR" },
+  "rate_per_1k": 1.8,
+  "pay_from_views": 7500,
+  "pay_cap_views": 37500,
+  "social_platforms": ["tiktok", "instagram", "facebook"],
+  "duration": [7, 60],
+  "hashtags": ["#campaignhashtag"],
+  "branded_content": true,
+  "max_views_at_submit": 2000,
+  "required": ["campaign image on the clip", "one of the approved texts"],
+  "sources": ["https://www.youtube.com/watch?v=<id>"],
+  "ai_allowed": null,
+  "captions": { "3 example.mp4": "Caption for clip 3?" }
+}
