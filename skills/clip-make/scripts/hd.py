@@ -26,9 +26,9 @@ import yt_dlp
 
 MIN_CLIP_S = 13.0
 MAX_CLIP_S = 35.0
-MAX_GAP_S = 1.5  # pauza peste care propozitia se rupe oricum
+MAX_GAP_S = 1.5  # a pause longer than this always ends a sentence
 
-# Cuvinte cu care un clip nu are voie sa inceapa: continua ceva spus inainte.
+# Romanian words a clip must not start with: they continue something said before.
 DANGLING = {
     "și", "si", "dar", "deci", "că", "ca", "iar", "păi", "pai", "adică", "adica", "însă", "insa",
     "apoi", "atunci", "asta", "aia", "ăsta", "ăla", "aceasta", "acesta", "el", "ea", "ei", "ele",
@@ -72,7 +72,7 @@ class Candidate:
 
 
 def fetch(video: str, workdir: Path) -> tuple[dict, Path | None]:
-    """Metadate (heatmap, durata) + subtitrarea romana in json3. Manuala daca exista, altfel automata."""
+    """Metadata (heatmap, duration) + Romanian captions as json3. Manual captions if they exist, else automatic."""
     opts = {
         "quiet": True, "no_warnings": True, "noprogress": True, "skip_download": True,
         "writesubtitles": True, "writeautomaticsub": True,
@@ -84,7 +84,7 @@ def fetch(video: str, workdir: Path) -> tuple[dict, Path | None]:
     files = {p.name.split(".")[1]: p for p in workdir.glob("cap.*.json3")}
     manual = "ro" in (info.get("subtitles") or {})
     path = files.get("ro") if manual else (files.get("ro-orig") or files.get("ro"))
-    info["_caption_kind"] = "manuala" if manual else "automata"
+    info["_caption_kind"] = "manual" if manual else "automatic"
     return info, path
 
 
@@ -129,7 +129,7 @@ def sentences_from(words: list[Word]) -> list[Sentence]:
     for i, w in enumerate(words):
         gap = w.start - cur[-1].end if cur else 0.0
         span = cur[-1].end - cur[0].start if cur else 0.0
-        # Subtitrari automate fara punctuatie: rupe si la pauze mici cand propozitia s-a lungit.
+        # Automatic captions have no punctuation: also break on short pauses once a sentence gets long.
         if cur and (w.new_speaker or gap > MAX_GAP_S or (span > 8 and gap > 0.35) or span > 15):
             close()
         cur.append(w)
@@ -140,7 +140,7 @@ def sentences_from(words: list[Word]) -> list[Sentence]:
 
 
 def heat_of(start: float, end: float, heatmap: list[dict]) -> float:
-    """Media ponderata in timp a valorii 'most replayed' pe interval (cliprank, score.py)."""
+    """Time-weighted mean of the 'most replayed' value over the interval (cliprank, score.py)."""
     num = den = 0.0
     for b in heatmap:
         ov = min(b["end_time"], end) - max(b["start_time"], start)
@@ -168,8 +168,8 @@ def first_word(s: Sentence) -> str:
     return re.sub(r"[^\wăâîșțşţ]", "", s.text.split()[0].lower()) if s.text.split() else ""
 
 
-# Continut, pe primul loc. Teme din clipurile concurentei care au trecut de 100K (hd/fit, 2026-12-19):
-# suma exacta de bani, statut (apartamente, branduri, ceas), familie. Heatmap-ul n-a prezis hiturile.
+# Content comes first. Topics of rival clips that passed 100K views (our analysis, 2026-12-19):
+# an exact sum of money, status (apartments, brands, watches), family. The heatmap did not predict the hits.
 CONTENT = [
     ("suma", 0.35, r"\d[\d.,]*\s*(€|euro|eur\b|lei|dolari|\$|mii|milioan|milion|miliard|apartament)|"
                    r"\b(milion|milioane|miliard|mii de|sute de)\b"),
@@ -212,7 +212,7 @@ def score(c: Candidate, sents: list[Sentence], heatmap: list[dict]) -> None:
 
 
 def pick_top(cands: list[Candidate], k: int) -> list[Candidate]:
-    """Greedy: cel mai bun scor primul, sare peste ce se suprapune (cliprank, candidates.py)."""
+    """Greedy: best score first, skip anything that overlaps (cliprank, candidates.py)."""
     chosen: list[Candidate] = []
     for c in sorted(cands, key=lambda c: -c.score):
         if len(chosen) == k:
@@ -230,13 +230,13 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("video")
     ap.add_argument("--top", type=int, default=15)
-    ap.add_argument("--skip-intro", type=float, default=60.0, help="secunde sarite la inceput")
+    ap.add_argument("--skip-intro", type=float, default=60.0, help="seconds skipped at the start")
     a = ap.parse_args()
 
     with tempfile.TemporaryDirectory() as tmp:
         info, cap = fetch(a.video, Path(tmp))
         if not cap:
-            print("Nu exista subtitrare romana pe YouTube pentru video-ul asta.")
+            print("This video has no Romanian captions on YouTube.")
             return 2
         words = parse_json3(cap)
     vid, heatmap = info["id"], info.get("heatmap") or []
@@ -249,9 +249,9 @@ def main() -> int:
         score(c, sents, heatmap)
     top = pick_top(cands, a.top)
 
-    print(f"{info.get('title')}\n{mmss(info['duration'])} | subtitrare {info['_caption_kind']} | "
-          f"{len(words)} cuvinte, {len(sents)} propozitii, {len(cands)} candidati {MIN_CLIP_S:.0f}-{MAX_CLIP_S:.0f}s | "
-          f"heatmap: {'da' if heatmap else 'NU (pasul AI alege singur)'}\n")
+    print(f"{info.get('title')}\n{mmss(info['duration'])} | captions {info['_caption_kind']} | "
+          f"{len(words)} words, {len(sents)} sentences, {len(cands)} candidates {MIN_CLIP_S:.0f}-{MAX_CLIP_S:.0f}s | "
+          f"heatmap: {'yes' if heatmap else 'NO (Claude picks from the text)'}\n")
     for n, c in enumerate(top, 1):
         text = " ".join(sents[i].text for i in range(c.first, c.last + 1))
         print(f"{n:2}. {mmss(c.start)}-{mmss(c.end)} ({c.duration:.0f}s) heat {c.heat:.2f}"
@@ -265,7 +265,7 @@ def main() -> int:
         "sentences": [asdict(s) for s in sents],
         "top": [asdict(c) | {"text": " ".join(sents[i].text for i in range(c.first, c.last + 1))} for c in top],
     }, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"Salvat: {out / (vid + '.json')}")
+    print(f"Saved: {out / (vid + '.json')}")
     return 0
 
 

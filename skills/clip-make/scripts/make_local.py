@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import make  # noqa: E402  (pune si unealta in sys.path)
+import make  # noqa: E402  (also puts the engine on sys.path)
 from render import Settings, render  # noqa: E402
 from transcript import Cue, Token, Track, trim  # noqa: E402
 import subtitles  # noqa: E402
@@ -36,9 +36,9 @@ def load_track(path: Path) -> Track:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("video", type=Path)
-    ap.add_argument("--span", required=True, metavar="A-B", help="secundele A-B, taiat la cuvinte")
+    ap.add_argument("--span", required=True, metavar="A-B", help="seconds A-B, cut at word boundaries")
     ap.add_argument("--title", default="")
-    ap.add_argument("--fix", action="append", default=[], metavar="GRESIT=>CORECT")
+    ap.add_argument("--fix", action="append", default=[], metavar="WRONG=>RIGHT")
     ap.add_argument("--brand-image", type=Path)
     ap.add_argument("--brand-text", default="")
     ap.add_argument("--brand-small", action="store_true")
@@ -53,7 +53,7 @@ def main() -> int:
     out = (make.ROOT / "clips" / "local" / f"{video.stem}_{make.mmss(start)}.mp4").resolve()
     brand = a.brand_image.resolve() if a.brand_image else None
 
-    os.chdir(make.TOOL)  # unealta cauta fonts/ relativ
+    os.chdir(make.TOOL)  # the engine looks for fonts/ relative to its folder
     subtitles.phrases = make.short_phrases
     opts = Settings(ratio="9:16", crop="speaker", resolution="1080", subtitle=not a.no_subs,
                     subtitle_source="youtube", language="auto", subtitle_size="large")

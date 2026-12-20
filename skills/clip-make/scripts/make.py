@@ -23,7 +23,7 @@ import time
 from dataclasses import replace
 from pathlib import Path
 
-ROOT = Path.cwd()  # workspace-ul (folderul cu clipping.json)
+ROOT = Path.cwd()  # the workspace (the folder with clipping.json)
 TOOL = Path(os.environ.get("CLIPPER_DIR", Path.home() / "youtube-heatmap-clipper")).resolve()
 sys.path.insert(0, str(TOOL))
 
@@ -33,9 +33,9 @@ from sources import metadata, prepare  # noqa: E402
 from transcript import Cue, Track, source_track, trim  # noqa: E402
 
 TAG = re.compile(r"\[[^\]]*\]")
-PAD_BEFORE = 0.15  # secunde inainte de primul cuvant
-PAD_AFTER = 0.40  # dupa ultimul cuvant, ca sa nu taie silaba
-MAX_REPEAT = 4  # cel mai lung grup de cuvinte repetat care se scoate
+PAD_BEFORE = 0.15  # seconds before the first word
+PAD_AFTER = 0.40  # after the last word, so the last syllable is not cut
+MAX_REPEAT = 4  # longest repeated word group that gets removed
 
 
 def norm(word: str) -> str:
@@ -47,7 +47,7 @@ def clean_text(text: str) -> str:
 
 
 def dedupe(items: list, key) -> list:
-    """Scoate repetitii imediate de 1..MAX_REPEAT cuvinte: 'cutare cutare cutare' -> 'cutare'."""
+    """Remove immediate repeats of 1..MAX_REPEAT words: 'so so so' -> 'so'."""
     out: list = []
     for item in items:
         out.append(item)
@@ -69,7 +69,7 @@ SAFE = {("s", None), ("n", None), ("l", None), ("m", None), ("v", None), ("i", N
 
 
 def hyphenate(words: list) -> list:
-    """Subtitrarea automata scrie 's a', 'n am', 'intr un': le uneste cu cratima."""
+    """Romanian automatic captions write 's a', 'n am', 'intr un': join them with a hyphen."""
     out = []
     for w in words:
         if out:
@@ -82,7 +82,7 @@ def hyphenate(words: list) -> list:
 
 
 def apply_fixes(words: list, fixes: list[str]) -> list:
-    """--fix 'cuvinte gresite=>cuvinte corecte': inlocuieste o secventa, timpii se impart egal."""
+    """--fix 'wrong words=>right words': replace a sequence; its time is split evenly."""
     for fx in fixes:
         old, new = (x.split() for x in fx.split("=>", 1))
         key = [norm(x) for x in old]
@@ -102,7 +102,7 @@ def apply_fixes(words: list, fixes: list[str]) -> list:
 def clean_track(track: Track | None, fixes: list[str] = ()) -> Track | None:
     if not track:
         return track
-    # Toate cuvintele intr-un singur sir, ca repetitiile peste granita de cue sa fie prinse.
+    # All words in one list, so repeats across cue boundaries are caught.
     flat = []
     for ci, cue in enumerate(track.cues):
         if cue.words:
@@ -123,7 +123,7 @@ def clean_track(track: Track | None, fixes: list[str] = ()) -> Track | None:
             cues.append(Cue(words[0].start, words[-1].end, " ".join(w.word for w in words), words))
         else:
             cues.extend(parts)
-    # cratime + corecturi pe tot sirul (peste granitele de cue), apoi inapoi in cue-uri
+    # hyphens + fixes over the whole list (across cues), then back into cues
     tagged = [(ci, w) for ci, cue in enumerate(cues) for w in cue.words]
     if tagged:
         owner = {id(w): ci for ci, w in tagged}
@@ -138,11 +138,11 @@ def clean_track(track: Track | None, fixes: list[str] = ()) -> Track | None:
 
 
 FFMPEG = next((p for p in (TOOL / ".cache" / "ffmpeg" / "ffmpeg.exe",) if p.is_file()), None) or shutil.which("ffmpeg") or "ffmpeg"
-FONT = "fonts/Montserrat/static/Montserrat-ExtraBold.ttf"  # relativ la TOOL
+FONT = "fonts/Montserrat/static/Montserrat-ExtraBold.ttf"  # relative to TOOL
 
 
 def add_title(path: Path, title: str, size: int = 62, top: int = 250, width: int = 24) -> None:
-    """Titlu negru pe caseta alba, centrat sus (sub zona de 250 px a interfetei TikTok), tot clipul."""
+    """Black title on a white box, centered at the top (below TikTok's 250 px UI zone), for the whole clip."""
     lines = textwrap.wrap(title, width=width)
     step = int(size * 1.45)
     with tempfile.TemporaryDirectory(dir=TOOL) as tmp:
@@ -163,9 +163,9 @@ def add_title(path: Path, title: str, size: int = 62, top: int = 250, width: int
 
 def add_brand(path: Path, image: Path, text: str, top: int = 985, img_w: int = 420,
               size: int = 34, width: int = 34) -> None:
-    """Imaginea ceruta de campanie + textul ei dedesubt, centrate, deasupra subtitrarii (pe piept, nu pe fata)."""
+    """The campaign's required image + its text below, centered, above the captions (on the chest, not the face)."""
     lines = textwrap.wrap(text, width=width)
-    img_h = round(img_w * 402 / 1206 / 2) * 2  # proportia imaginii FARMOS (1206x402); aproximativ pentru altele
+    img_h = round(img_w * 402 / 1206 / 2) * 2  # aspect of the FARMOS image (1206x402); approximate for others
     y0 = top + img_h + 30
     step = int(size * 1.4)
     with tempfile.TemporaryDirectory(dir=TOOL) as tmp:
@@ -190,7 +190,7 @@ _phrases = subtitles.phrases
 
 
 def short_phrases(tokens, measure, width, most=3):
-    """Stilul hiturilor: cel mult 3 cuvinte pe ecran odata."""
+    """The style of the hits: at most 3 words on screen at a time."""
     for group in _phrases(tokens, measure, width):
         for i in range(0, len(group), most):
             yield group[i:i + most]
@@ -207,7 +207,7 @@ def upper_track(track: Track | None) -> Track | None:
 
 
 def find(track: Track, phrase: str) -> list[tuple[float, float]]:
-    """Unde apare o fraza in subtitrare (inceputul primului cuvant, sfarsitul ultimului)."""
+    """Where a phrase appears in the captions (start of its first word, end of its last)."""
     flat = [w for c in track.cues for w in c.words]
     want = [norm(x) for x in phrase.split()]
     out = []
@@ -221,8 +221,8 @@ FONTS = TOOL / "fonts" / "Montserrat" / "static"
 
 
 def header_png(path: Path, title: str, image: Path | None, text: str, width: int = 1080, small: bool = False) -> int:
-    """Header grafic: card alb rotunjit cu titlul + banner negru cu imaginea campaniei si textul ei. Intoarce inaltimea.
-    small=True: banner compact (imagine 104 px inaltime), ca sa nu acopere capul."""
+    """Header graphic: rounded white card with the title + dark banner with the campaign image and its text. Returns the height.
+    small=True: compact banner (104 px image height), so it does not cover the head."""
     from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
     W = width
@@ -291,7 +291,7 @@ def header_png(path: Path, title: str, image: Path | None, text: str, width: int
 
 def compose(raw: Path, out: Path, title: str = "", image: Path | None = None, text: str = "", top: int = 140,
             small: bool = False) -> None:
-    """Header grafic sus, deasupra fetei. Pleaca mereu de la clipul fara texte (.raw.mp4)."""
+    """Header graphic at the top, above the face. Always starts from the clip without text (.raw.mp4)."""
     with tempfile.TemporaryDirectory() as tmp:
         png = Path(tmp) / "header.png"
         header_png(png, title, image, text, small=small)
@@ -316,24 +316,24 @@ def mmss(t: float) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("video", help="ID YouTube (trebuie sa existe clips/_candidates/<ID>.json)")
-    ap.add_argument("--n", type=int, default=3, help="cati candidati din top se randeaza")
-    ap.add_argument("--pick", default="", help="locuri din top, ex: 1,4,9 (in loc de --n)")
+    ap.add_argument("video", help="YouTube ID (clips/_candidates/<ID>.json must exist)")
+    ap.add_argument("--n", type=int, default=3, help="how many top candidates to render")
+    ap.add_argument("--pick", default="", help="ranks to render, e.g. 1,4,9 (instead of --n)")
     ap.add_argument("--resolution", choices=["720", "1080"], default="1080")
-    ap.add_argument("--title", action="append", default=[], metavar="LOC=TEXT",
-                    help='titlu in caseta alba pentru un loc din top, ex: --title "9=Un angajat iti cere 1.500.000 €"')
+    ap.add_argument("--title", action="append", default=[], metavar="RANK=TEXT",
+                    help='title in the white box for one rank, e.g. --title "9=He asked for 1,500,000 €"')
     ap.add_argument("--sents", action="append", default=[], metavar="A-B",
-                    help="propozitiile A..B din clips/_candidates/<ID>.json ca un clip (in loc de --pick), ex: 318-321")
+                    help="sentences A..B from clips/_candidates/<ID>.json as one clip (instead of --pick), e.g. 318-321")
     ap.add_argument("--span", action="append", default=[], metavar="A-B",
-                    help="clip intre secundele A si B (taiat la cuvinte), ex: 305.2-327")
-    ap.add_argument("--fix", action="append", default=[], metavar="GRESIT=>CORECT",
-                    help="corectura in subtitrare, ex: --fix '300000 €6 370=>300.000 - 370.000 €'")
+                    help="clip between seconds A and B (cut at word boundaries), e.g. 305.2-327")
+    ap.add_argument("--fix", action="append", default=[], metavar="WRONG=>RIGHT",
+                    help="caption fix, e.g. --fix '300000 €6 370=>300.000 - 370.000 €'")
     ap.add_argument("--viral", action="store_true",
-                    help="subtitrari mari, MAJUSCULE, cel mult 3 cuvinte (stilul hiturilor)")
-    ap.add_argument("--brand-image", type=Path, help="imaginea obligatorie a campaniei")
-    ap.add_argument("--brand-text", default="", help="textul obligatoriu pus langa imagine")
+                    help="big UPPERCASE captions, at most 3 words (the style of the hits)")
+    ap.add_argument("--brand-image", type=Path, help="the campaign's required image")
+    ap.add_argument("--brand-text", default="", help="the required text shown next to the image")
     ap.add_argument("--brand-small", action="store_true",
-                    help="banda cu imaginea campaniei compacta, sub titlu (nu acopera capul)")
+                    help="compact banner with the campaign image, under the title (does not cover the head)")
     a = ap.parse_args()
     global SMALL
     SMALL = a.brand_small
@@ -346,14 +346,14 @@ def main() -> int:
         i, j = map(int, span.split("-"))
         ss = data["sentences"]
         chosen.append((k, {"start": ss[i]["start"], "end": ss[j]["end"], "first": i, "last": j,
-                           "flags": f"propozitii {i}-{j}"}))
+                           "flags": f"sentences {i}-{j}"}))
     for k, span in enumerate(a.span, len(chosen) + 1):
         x, y = map(float, span.split("-"))
-        chosen.append((k, {"start": x, "end": y, "first": None, "last": None, "flags": f"secunde {span}"}))
+        chosen.append((k, {"start": x, "end": y, "first": None, "last": None, "flags": f"seconds {span}"}))
     brand = a.brand_image.resolve() if a.brand_image else None
     titles = {int(k): v for k, v in (t.split("=", 1) for t in a.title)}
 
-    os.chdir(TOOL)  # unealta cauta fonts/ relativ
+    os.chdir(TOOL)  # the engine looks for fonts/ relative to its folder
     opts = Settings(
         ratio="9:16", crop="speaker", resolution=a.resolution, subtitle=True,
         subtitle_source="youtube", language="auto",
@@ -370,7 +370,7 @@ def main() -> int:
     with prepare(vid, info, "sections", print) as source:
         for rank, c in chosen:
             sents = data["sentences"]
-            if c["first"] is None:  # --span: taie la cuvintele din interval
+            if c["first"] is None:  # --span: cut at the words inside the interval
                 words = [w for cue in track.cues for w in cue.words if c["start"] - 0.2 <= w.start < c["end"]]
                 c = dict(c, start=words[0].start, end=words[-1].end)
                 start, end = max(0.0, c["start"] - 0.1), c["end"] + 0.25
@@ -379,7 +379,7 @@ def main() -> int:
                 try:
                     res = render(source, start, end, opts, path, lambda s: None, track=trim(track, start, end))
                 except Exception as exc:  # noqa: BLE001
-                    print(f"#{rank} EROARE: {exc}", file=sys.stderr)
+                    print(f"#{rank} ERROR: {exc}", file=sys.stderr)
                     continue
                 finish(path, titles.get(rank, ""), brand, a.brand_text)
                 print(f"#{rank} {path.name} {end - start:.1f}s, {time.monotonic() - t0:.0f}s")
@@ -387,7 +387,7 @@ def main() -> int:
                 continue
             prev_end = sents[c["first"] - 1]["end"] if c["first"] > 0 else 0.0
             next_start = sents[c["last"] + 1]["start"] if c["last"] + 1 < len(sents) else info["duration"]
-            # Padding doar pana la propozitia vecina, ca sa nu intre primul ei cuvant ("Era").
+            # Pad only up to the neighbouring sentence, so its first word does not leak in.
             start = max(0.0, prev_end + 0.05, c["start"] - PAD_BEFORE)
             start = min(start, c["start"])
             end = min(info["duration"], next_start - 0.05, c["end"] + PAD_AFTER)
@@ -398,12 +398,12 @@ def main() -> int:
                 res = render(source, start, end, opts, path, lambda s: None,
                              track=trim(track, start, end))
             except Exception as exc:  # noqa: BLE001
-                print(f"#{rank} EROARE: {exc}", file=sys.stderr)
+                print(f"#{rank} ERROR: {exc}", file=sys.stderr)
                 continue
             finish(path, titles.get(rank, ""), brand, a.brand_text)
             tr = res.get("tracking") or {}
-            print(f"#{rank} {path.name} {end - start:.1f}s, {time.monotonic() - t0:.0f}s randare, "
-                  f"fete {tr.get('face_samples')}/{tr.get('samples')} | {c['flags']}")
+            print(f"#{rank} {path.name} {end - start:.1f}s, {time.monotonic() - t0:.0f}s render, "
+                  f"faces {tr.get('face_samples')}/{tr.get('samples')} | {c['flags']}")
             ok += 1
     print(f"{ok}/{len(chosen)} in {outdir}")
     return int(ok != len(chosen))

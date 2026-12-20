@@ -1,5 +1,7 @@
 # claude-clip
 
+![claude-clip: scout, rivals, make, post, status](docs/demo.gif)
+
 **Let Claude do the clipping for you.** Find campaigns, check what the competition posts, cut the clips, put the campaign's branding on them, post to TikTok, submit, and track the payout, all from Claude Code.
 
 - **No paid clipping app.** You pay for no subscription other than the Claude plan you already have.
@@ -72,6 +74,9 @@ Then copy `clipping.example.json` to your workspace as `clipping.json` and edit 
 - Downloading sources may be against a platform's terms; use only material the campaign gives you.
 
 ## License
+
+Not affiliated with or endorsed by Anthropic. "Claude" and "Claude Code" are Anthropic's products; this is a community project that uses them.
+
 
 MIT. `skills/clip-make/scripts/hd.py` adapts candidate and scoring code from
 [lovish-gautam07/cliprank](https://github.com/lovish-gautam07/cliprank) (MIT, Copyright (c) 2026 Lovish Gautam).
