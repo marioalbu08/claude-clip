@@ -16,6 +16,11 @@ Works with FARMOS.ro, Content Rewards, Vyro, Clout Pact, and any site you list.
 | `/post-clip <folder>` | Posts the next clip from `to_post/` to TikTok (TikTok Studio), sets caption, hashtags and the branded-content label, submits the link on the campaign page, logs it in `posted.csv`. |
 | `/clip-status [folder]` | Reads views and platform status of our posted clips and estimates payout under the campaign's rules. |
 
+**Tested end to end (Windows 11, December 2026), on real FARMOS, Clout Pact, Content Rewards, Vyro and TikTok pages:**
+- `/clip-scout` found and read the active campaigns; `/clip-rivals` read 161 rival clips with views; `/clip-status` read our views and FARMOS status.
+- `/clip-make` made clips from YouTube and Instagram sources, with the campaign's required image and text.
+- `/post-clip` posted a clip to TikTok with caption, hashtags and the branded-content label, and filled the FARMOS submit form. The platform accepts the submission only from a TikTok account you have verified on it (FARMOS: "Conturi sociale"); the skill checks this first.
+
 ## Layout of a workspace
 
 ```
