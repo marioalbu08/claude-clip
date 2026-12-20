@@ -47,6 +47,8 @@ Chrome (load in one ToolSearch: tabs_context_mcp, tabs_create_mcp, navigate, fin
 
 Open `campaign_url`, read the remaining budget and status. If it has ended, the budget is 0, or it asks for login: **stop before posting** and report what you read.
 
+Also check that the platform can accept the clip from this account: many platforms only accept clips from a social account you added and verified on the platform (FARMOS: "Conturi sociale"; the submit form says "Ai nevoie de un cont TikTok verificat" and its button stays disabled). No verified TikTok account there: **stop before posting** and tell the user to add and verify it. Verifying means a code in the TikTok bio: the user does it, not you.
+
 ## 4. TikTok Studio
 
 1. `https://www.tiktok.com/tiktokstudio/upload`. If you land on a login page, or the logged-in account (see the account check above; the preview on the right shows the display name) is not `accounts.tiktok` / `accounts.tiktok_display_name`: stop before uploading.
