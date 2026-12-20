@@ -5,7 +5,7 @@ description: Look at competing clips for a clipping campaign in Chrome (campaign
 
 # /clip-rivals: what the competition posts and what works
 
-Request: `$ARGUMENTS` (a campaign folder, e.g. `campaigns/farmos-nbi`; optional number = how many clips to collect, default 30)
+Request: `$ARGUMENTS` (a campaign folder, e.g. `campaigns/vyro-acme-podcast`; optional number = how many clips to collect, default 30)
 
 
 ## Browser, account, and reading pages (applies to every step)

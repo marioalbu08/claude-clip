@@ -5,7 +5,7 @@ description: Make clips for a clipping campaign from its allowed sources (YouTub
 
 # /clip-make: campaign sources -> ready-to-post clips
 
-Request: `$ARGUMENTS` (a campaign folder, e.g. `campaigns/farmos-nbi`; optional number = how many clips, default 1 = a sample)
+Request: `$ARGUMENTS` (a campaign folder, e.g. `campaigns/vyro-acme-podcast`; optional number = how many clips, default 1 = a sample)
 
 ## 0. Setup check
 

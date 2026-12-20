@@ -1,6 +1,6 @@
 ---
 name: post-clip
-description: Post a clip to TikTok from Chrome (TikTok Studio) and submit the link to any clipping campaign platform (FARMOS, Content Rewards, Vyro...). Use when the user types /post-clip with a video file or a campaign folder (e.g. "/post-clip campaigns/farmos-nbi" = the next clip not yet posted).
+description: Post a clip to TikTok from Chrome (TikTok Studio) and submit the link to any clipping campaign platform (FARMOS, Content Rewards, Vyro...). Use when the user types /post-clip with a video file or a campaign folder (e.g. "/post-clip campaigns/vyro-acme-podcast" = the next clip not yet posted).
 ---
 
 # /post-clip: clip → TikTok → campaign platform
@@ -21,7 +21,7 @@ Running the command is the user's request to post. With `--dry-run` in the reque
 
 - Argument is an **.mp4 file**: post that file.
 - Argument is a **folder**: take the first `.mp4` from `<folder>/to_post/` (or `de_postat/`, or the folder itself if neither exists), ordered by the number at the start of the file name, that is not listed in `posted.csv`.
-- A number after the folder (e.g. "/post-clip campaigns/farmos-nbi 3") = post that many clips one after another, running steps 3–7 for each.
+- A number after the folder (e.g. "/post-clip campaigns/vyro-acme-podcast 3") = post that many clips one after another, running steps 3–7 for each.
 
 ## 1. Config
 

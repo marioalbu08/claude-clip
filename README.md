@@ -28,7 +28,7 @@ Works with FARMOS.ro, Content Rewards, Vyro, Clout Pact, and any site you list.
 clipping.json                  # sites to scan, your accounts, ffmpeg path
 campaigns/
   OVERVIEW.md                  # written by /clip-scout
-  farmos-nbi/
+  vyro-acme-podcast/
     campaign.json              # rules as data (template: campaign.example.json)
     rules.md                   # rules as read, with date
     to_post/3 title.mp4        # clips ready to post, numbered
