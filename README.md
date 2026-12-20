@@ -1,4 +1,4 @@
-# clipping-kit
+# claude-clip
 
 **Let Claude do the clipping for you.** Find campaigns, check what the competition posts, cut the clips, put the campaign's branding on them, post to TikTok, submit, and track the payout, all from Claude Code.
 
