@@ -54,7 +54,9 @@ Open `campaign_url`, read the remaining budget and status. If it has ended, the 
 3. Wait for the upload to finish ("Uploaded" under the file name). Popups: "Turn on automatic content checks?" → **Cancel** (it is an account setting); "New editing features" → "Got it".
 4. Caption: click the description field, Ctrl+A, type the caption. After each hashtag a suggestion list appears: close it with Escape, do not pick from it.
 5. "Show more"/"Arată mai multe". If `branded_content` is true: toggle "Disclose post content"/"Dezvăluie conținutul postării" → tick "Branded content"/"Conținut de brand". Posting with it means agreeing to TikTok's Branded Content Policy: do it only if `clipping.json` has `"branded_content_policy_ok": true` (set by the user); otherwise stop and ask. If `comments_off` is true in `campaign.json`: untick "Allow users to: Comment". Leave all other settings as they are.
-6. Screenshot before publishing: check caption, branded label, account. Then "Post"/"Publică".
+6. Screenshot before publishing: check caption, branded label, account. Then "Post"/"Postează".
+   If TikTok is still running its content check, it asks "Continue to post?"/"Continui către postare?": choose "Post now"/"Postează acum".
+   The post shows "Content under review"/"Conținut în curs de verificare" and "Only me" for a few minutes, then turns public.
 7. If a content or copyright warning appears: do not bypass it; stop and quote it.
 
 ## 5. The link
