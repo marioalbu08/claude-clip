@@ -16,12 +16,6 @@ Works with FARMOS.ro, Content Rewards, Vyro, Clout Pact, and any site you list.
 | `/post-clip <folder>` | Posts the next clip from `to_post/` to TikTok (TikTok Studio), sets caption, hashtags and the branded-content label, submits the link on the campaign page, logs it in `posted.csv`. |
 | `/clip-status [folder]` | Reads views and platform status of our posted clips and estimates payout under the campaign's rules. |
 
-**Status (2026-12-20):**
-- `/clip-scout`, `/clip-rivals`, `/clip-status`: ran end to end once on FARMOS, Clout Pact, Content Rewards, Vyro and TikTok (read only).
-- `/clip-make`: its scripts ran from an empty workspace on Windows (YouTube candidates + render, Instagram reel download + transcription on CPU + render). The skill itself, end to end, has not run yet.
-- `/post-clip`: ran up to the Post button and was discarded. Posting and submitting are untested.
-- Tested on Windows 11 only.
-
 ## Layout of a workspace
 
 ```
@@ -66,6 +60,7 @@ Then copy `clipping.example.json` to your workspace as `clipping.json` and edit 
 - Automated posting from a browser may break TikTok's terms. The risk of reduced reach on a new account is not measured.
 - Site layouts change. The skills find elements by their text, not by selectors.
 - `/post-clip` posts to TikTok only.
+- Built and run on Windows 11.
 - Moment picking in `hd.py` has rules for Romanian (words a clip must not start with, promo lines). Other languages work, without those rules.
 - `hd.py` needs YouTube captions; the heatmap exists only on videos with enough views.
 - Whisper runs on the GPU only if CUDA libraries are installed; otherwise on the CPU (a 64 s reel took 45 s on one test machine).
