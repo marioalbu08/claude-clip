@@ -12,7 +12,7 @@ Running the command is the user's request to post. With `--dry-run` in the reque
 
 ## Browser, account, and reading pages (applies to every step)
 
-- **Right browser first.** If `clipping.json` has `browser`, call list_connected_browsers and switch_browser to it. Then check who is logged in: on TikTok, the Studio preview or the profile link shows the username or display name; on each platform, the name in the sidebar or header. Compare with `accounts` in `clipping.json` (`tiktok`, `tiktok_display_name`, and `platform_names` {platform: name}). Wrong or unknown account: stop and say which account you see. Never post, submit, or trust "0 clips" from another account.
+- **Right browser first.** If `clipping.json` has `browser`, call list_connected_browsers, then select_browser with the `deviceId` of the entry with that name. If it is not listed, stop and say so. Then check who is logged in: on TikTok, the Studio preview or the profile link shows the username or display name; on each platform, the name in the sidebar or header. Compare with `accounts` in `clipping.json` (`tiktok`, `tiktok_display_name`, and `platform_names` {platform: name}). Wrong or unknown account: stop and say which account you see. Never post, submit, or trust "0 clips" from another account.
 - **Reading:** if get_page_text returns nothing (single-page apps such as FARMOS), use javascript_tool with `document.body.innerText` split into pieces under 900 characters (longer strings come back cut). For links use `a.pathname`, not `a.href`: results with query strings get blocked.
 - **Cookie banners:** decline non-essential ("Refuz", "Decline", "Reject All").
 - **Campaign pages with tabs** (Brief / Rules / Materials): click each tab and read it; only the open tab is in the page text.
@@ -43,7 +43,7 @@ python ~/.claude/skills/post-clip/scripts/prep.py "<clip>" --ffmpeg "<ffmpeg fro
 
 ## 3. Is the campaign still active?
 
-Chrome (load in one ToolSearch: tabs_context_mcp, tabs_create_mcp, navigate, find, read_page, get_page_text, computer, file_upload). Work in a new tab; never touch the user's tabs.
+Chrome (load in one ToolSearch: list_connected_browsers, select_browser, tabs_context_mcp, tabs_create_mcp, navigate, find, read_page, get_page_text, javascript_tool, computer, file_upload). Work in a new tab; never touch the user's tabs.
 
 Open `campaign_url`, read the remaining budget and status. If it has ended, the budget is 0, or it asks for login: **stop before posting** and report what you read.
 
